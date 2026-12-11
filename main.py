@@ -1,8 +1,6 @@
 from collections import deque
 import utils
 import numpy as np
-import gym
-import numpy as np
 import torch
 import gym
 import argparse
@@ -44,7 +42,7 @@ if __name__ == "__main__":
     parser.add_argument("--steps", default=1e6, type=int, help='Maximum number of steps')
 
     parser.add_argument("--discount", default=0.99, help='Discount factor')
-    parser.add_argument("--lambda", default=0.9, type=float)
+    parser.add_argument("--lambda", dest="la", default=0.9, type=float)
     parser.add_argument("--tau", default=0.005, type=float, help='Target network update rate')
 
     parser.add_argument("--alpha", default=0.001, type=float)
@@ -164,14 +162,14 @@ if __name__ == "__main__":
             d_reward = 0
             for i in range(len_buffer):
                 discounted_reward = 0
-                gamma = args.lambda
-
+                gamma = args.discount
+                
                 state, action, next_state, _, done_bool = exp_buffer[i]
                 for j in range(i, min(i + args.N_step, len_buffer)):
                     _, _, _, r, _ = exp_buffer[j]
                     discounted_reward += r * gamma
                     gamma *= args.la
-                ds_factor = (1 - args.lambda) / (args.la * (1 - gamma / args.lambda))
+                ds_factor = (1 - args.la) / (args.la * (1 - gamma / args.la))
                 discounted_reward = ds_factor * discounted_reward
                 d_reward += discounted_reward
                 replay_buffer.add(state, action, next_state, discounted_reward, done_bool)
